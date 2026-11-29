@@ -28,7 +28,7 @@ Methodology:
 | Status | Count | Notes |
 |--------|-------|-------|
 | ✅ Detected (previous labs) | 4 | T1558.003, T1550.002, T1046, T1110 |
-| ✅ Validated (this project) | 6 | T1070.001, T1059.001, T1053.005, T1547.001, T1003.001, T1021.002 |
+| ✅ Validated (this project) | 7 | T1070.001, T1059.001, T1053.005, T1547.001, T1003.001, T1021.002, T1078.003 |
 | 🎯 Planned | 19 | see roadmap below |
 
 ## 🗺️ Technique Roadmap
@@ -92,6 +92,7 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 | [`win_registry_run_key_write.yml`](sigma/win_registry_run_key_write.yml) | T1547.001 | 100401 |
 | [`win_lsass_memory_comsvcs_dump.yml`](sigma/win_lsass_memory_comsvcs_dump.yml) | T1003.001 | 100501 |
 | [`win_admin_share_remote_access.yml`](sigma/win_admin_share_remote_access.yml) | T1021.002 | 100601 |
+| [`win_local_account_admin_add.yml`](sigma/win_local_account_admin_add.yml) | T1078.003 | 100701 / 100702 |
     
 ## ⚠️ Disclaimer
 
