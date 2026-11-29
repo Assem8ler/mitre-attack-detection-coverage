@@ -215,14 +215,14 @@
       "showSubtechniques": false
     },
     {
-      "techniqueID": "T1078.003",
-      "score": 0,
-      "color": "#bdbdbd",
-      "comment": "Planned: local-account abuse detection.",
-      "enabled": true,
-      "metadata": [],
-      "links": [],
-      "showSubtechniques": false
+       "techniqueID": "T1078.003",
+       "score": 100,
+       "color": "#31a354",
+       "comment": "Validated: local account creation (100701) + admin group addition (100702) with attack + benign tests.",
+       "enabled": true,
+       "metadata": [],
+       "links": [],
+       "showSubtechniques": false
     },
     {
       "techniqueID": "T1055.001",
