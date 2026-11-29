@@ -1,0 +1,26 @@
+title: Local Account Creation and Admin Group Addition
+id: 4f7e9a12-8c3d-4b56-9e21-7a6f5d8c3b90
+status: test
+description: Detects local user account creation (4720) followed by addition to Administrators group (4732), matching validated Wazuh rules 100701/100702.
+references:
+  - https://github.com/Assem8ler/mitre-attack-detection-coverage/tree/main/rules
+author: Assem8ler
+date: 2026-11-29
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1078.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_create:
+    EventID: 4720
+  selection_admin:
+    EventID: 4732
+    TargetSid: 'S-1-5-32-544'
+  condition: selection_create or selection_admin
+falsepositives:
+  - Legitimate user provisioning by IT administrators
+level: medium
