@@ -93,7 +93,18 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 | [`win_lsass_memory_comsvcs_dump.yml`](sigma/win_lsass_memory_comsvcs_dump.yml) | T1003.001 | 100501 |
 | [`win_admin_share_remote_access.yml`](sigma/win_admin_share_remote_access.yml) | T1021.002 | 100601 |
 | [`win_local_account_admin_add.yml`](sigma/win_local_account_admin_add.yml) | T1078.003 | 100701 / 100702 |
-    
+
+## 🧠 Lessons learned
+
+- **Telemetry before rules**: Rules 100701/100702 were syntactically valid but silent until Account Management audit was enabled via secpol.msc (User Account Management + Security Group Management → Success).
+- **Decoder mismatch**: Wazuh 4.14.7 decodes Windows EventChannel as `windows_eventchannel`, not `json` (logtest with raw JSON showed `json` decoder, misleading debugging).
+- **Parent rule IDs**: Event 4720 chains to rule 60109, event 4732 to 60154/60170 (not 60106 which is for 4728 group member removal).
+- **Timezone awareness**: VM clock (Moscow UTC+3) vs host clock (Vladivostok UTC+10) caused confusion about event freshness; always check UTC timestamps in alerts.json.
+- **Sysmon include/exclude semantics**: empty `onmatch="include"` logs nothing; empty `onmatch="exclude"` logs everything.
+- **PowerShell 5.1 pitfalls**: no `[uint]` accelerator (use `[uint32]`); `>` redirection writes UTF-16 and breaks `[xml]` casts.
+- **SSH paste corruption**: multi-line heredoc pastes can mangle rule files; deploy rules with single-line `printf`.
+- **EventChannel forwarding gap**: the Wazuh agent in this lab did not forward injector-generated Sysmon 8/10 (archives.json evidence, interactive + SYSTEM contexts), blocking T1055.001 validation.
+
 ## ⚠️ Disclaimer
 
 All testing is performed in an isolated home lab environment for educational purposes.
