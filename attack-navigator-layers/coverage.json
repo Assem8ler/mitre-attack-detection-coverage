@@ -228,7 +228,7 @@
       "techniqueID": "T1055.001",
       "score": 0,
       "color": "#bdbdbd",
-      "comment": "Planned: DLL injection detection (Sysmon 8 / 10).",
+      "comment": "Engineered rule 100802; validation blocked by agent Sysmon 8/10 forwarding gap (archives evidence). See documentation/T1055.001.md.",
       "enabled": true,
       "metadata": [],
       "links": [],
