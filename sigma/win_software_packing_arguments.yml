@@ -1,0 +1,29 @@
+title: Process Creation with Packing Arguments
+id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+status: experimental
+description: Detects process creation with command-line arguments commonly used by software packers (UPX, ASPack, Themida).
+references:
+  - https://attack.mitre.org/techniques/T1027/002/
+author: Assem8ler
+date: 2026/12/01
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - '--compress'
+      - '-o'
+      - 'pack'
+      - 'upx'
+      - 'aspack'
+      - 'themida'
+  condition: selection
+fields:
+  - CommandLine
+  - ParentImage
+  - User
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1027.002
