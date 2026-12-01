@@ -236,9 +236,9 @@
     },
     {
       "techniqueID": "T1027.002",
-      "score": 0,
-      "color": "#bdbdbd",
-      "comment": "Planned: packed-binary detection.",
+      "score": 100,
+      "color": "#31a354",
+      "comment": "Validated: Sysmon 1 ProcessCreate with packing arguments (rule 100901).",
       "enabled": true,
       "metadata": [],
       "links": [],
