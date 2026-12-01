@@ -269,7 +269,7 @@ const TECH=[
  {id:"T1087.002",name:"Account Discovery: Domain Account",t:["disc"],s:"lab",score:60,rules:"92031 / 92033",c:"Previous lab: built-in Sysmon discovery rules (net user /domain)."},
  {id:"T1078.003",name:"Valid Accounts: Local Accounts",t:["initial","persist","privesc","stealth"],s:"validated",score:100,rules:"100701 / 100702",c:"Validated: local account creation + admin group addition with attack/benign tests."},
  {id:"T1055.001",name:"Process Injection: DLL Injection",t:["privesc","stealth"],s:"planned",score:0,rules:"100802",c:"Engineered rule 100802; validation blocked by agent Sysmon 8/10 forwarding gap (archives evidence)."},
- {id:"T1027.002",name:"Obfuscated Files or Information: Software Packing",t:["stealth"],s:"planned",score:0,rules:"—",c:"Planned: packed-binary detection."}
+ {id:"T1027.002",name:"Software Packing",t:["defense"],s:"validated",score:100,rules:"100901",c:"Validated: Sysmon 1 ProcessCreate with packing arguments (rule 100901)."},
 ];
 const STATUS={
  validated:{label:"Validated in this project",color:"#31a354",glyph:"V",desc:"custom rule validated with attack + benign test"},
