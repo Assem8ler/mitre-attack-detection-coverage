@@ -1,0 +1,11 @@
+<group name="sysmon,windows_script_host,execution,">
+  <rule id="101001" level="7">
+    <if_sid>92004,92031,92039</if_sid>
+    <field name="win.eventdata.image">.*cscript\.exe$|.*wscript\.exe$</field>
+    <field name="win.eventdata.commandLine">\.vbs|\.js|\.wsf|\.jse</field>
+    <description>Windows Script Host execution of script files (T1059.003).</description>
+    <mitre>
+      <id>T1059.003</id>
+    </mitre>
+  </rule>
+</group>
