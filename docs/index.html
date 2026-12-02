@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detection Engineering Case Study — MITRE ATT&CK Coverage for Wazuh</title>
+<style>
+:root{--ink:#070d18;--s1:#0e1626;--s2:#131e33;--ov:#182741;--line:#22334f;--line2:#2e4368;
+--text:#eaf2fc;--mut:#9db1d0;--dim:#6d82a3;--val:#31a354;--valhi:#7ce8a4;--lab:#a1d99b;--labhi:#d6f5c9;
+--plan:#8fa9c4;--planhi:#cfdcea;--cyan:#22d3ee;--amber:#f5a524;--mag:#e879f9;--red:#ef4444;--blue:#3b82f6;--top:60px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 52px)}
+body{background:var(--ink);color:var(--text);font:15px/1.6 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+::selection{background:var(--cyan);color:#04222b}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) var(--s1)}
+*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track{background:var(--s1)}
+*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:2px solid var(--s1)}
+*::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.14}
+.bg .a{width:55vw;height:55vw;background:#0e7490;top:-20vw;left:-12vw;animation:dr 28s ease-in-out infinite alternate}
+.bg .b{width:50vw;height:50vw;background:#15803d;bottom:-25vw;right:-15vw;animation:dr 34s ease-in-out infinite alternate-reverse}
+.bg .c{width:30vw;height:30vw;background:#7e22ce;top:40%;left:50%;opacity:.08;animation:dr 40s ease-in-out infinite alternate}
+.bg .g{position:absolute;inset:0;background-image:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 100%)}
+@keyframes dr{to{transform:translate(6vw,4vh) scale(1.12)}}
+nav.top{position:fixed;top:0;left:0;right:0;height:var(--top);z-index:60;display:flex;align-items:center;gap:16px;padding:0 22px;background:rgba(7,13,24,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .logo{font-weight:800;font-size:15px;white-space:nowrap}
+nav.top .logo em{font-style:normal;color:var(--cyan)}
+nav.top .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.top .links a{color:var(--mut);text-decoration:none;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:7px;transition:.15s}
+nav.top .links a:hover,nav.top .links a.on{color:var(--cyan);background:rgba(34,211,238,.1)}
+.hero{padding:calc(var(--top) + 64px) 22px 40px;max-width:1180px;margin:0 auto}
+.eyebrow{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--amber);font-weight:800;margin-bottom:14px}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.12;font-weight:800;letter-spacing:-.5px;max-width:820px}
+.hero h1 span{color:var(--valhi)}
+.hero p.lead{margin:18px 0 26px;color:var(--mut);font-size:16px;max-width:760px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.stat{padding:14px 20px;border:1px solid var(--line2);border-radius:12px;background:linear-gradient(160deg,var(--s2),var(--s1));min-width:120px}
+.stat b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.stat.v b{color:var(--valhi)}.stat.l b{color:var(--labhi)}.stat.e b{color:var(--amber)}.stat.r b{color:var(--cyan)}.stat.s b{color:var(--mag)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 18px;border-radius:9px;border:1px solid var(--line2);background:var(--s2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:.18s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 18px rgba(34,211,238,.25)}
+.btn.pri{background:linear-gradient(135deg,#0e7490,#15803d);border-color:transparent;color:#eafff5}
+.btn.pri:hover{color:#fff;box-shadow:0 8px 22px rgba(49,163,84,.4)}
+.subnav{position:sticky;top:var(--top);z-index:50;background:rgba(7,13,24,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px 22px;overflow-x:auto}
+.subnav a{color:var(--mut);text-decoration:none;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:7px;white-space:nowrap;transition:.15s}
+.subnav a:hover,.subnav a.on{color:var(--cyan);background:rgba(34,211,238,.12)}
+main{max-width:1180px;margin:0 auto;padding:0 22px 60px}
+section{padding:44px 0 10px}
+section h2{font-size:26px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+section h2 .n{color:var(--cyan);font-family:Consolas,monospace;font-size:15px}
+section .sub{color:var(--mut);font-size:14px;margin-bottom:22px;max-width:760px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--s1);margin-bottom:20px}
+.toolbar input[type=search]{flex:1;min-width:180px;padding:9px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--s2);color:var(--text);font-size:13px;outline:none}
+.toolbar input[type=search]:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.toolbar select{padding:9px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--s2);color:var(--text);font-size:12.5px;outline:none}
+.chipbtn{padding:8px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--s2);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.chipbtn i{width:9px;height:9px;border-radius:50%}
+.chipbtn.on{color:var(--text);border-color:var(--cyan);background:rgba(34,211,238,.12)}
+.chipbtn:hover{border-color:var(--cyan)}
+.matrix{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.tcol{border:1px solid var(--line);border-radius:12px;background:rgba(14,22,38,.6);padding:10px}
+.tcol h3{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--cyan);padding:4px 4px 9px;border-bottom:1px solid var(--line);margin-bottom:9px;display:flex;justify-content:space-between}
+.tcol h3 b{color:var(--dim)}
+.tcell{display:block;width:100%;text-align:left;border-radius:9px;padding:11px;margin-bottom:8px;border:1px solid;background:var(--s2);color:var(--text);font:inherit;cursor:pointer;transition:.16s}
+.tcell:last-child{margin-bottom:0}
+.tcell:hover{transform:translateY(-2px)}
+.tcell .id{font-family:Consolas,monospace;font-size:11px;font-weight:700;display:block;margin-bottom:3px}
+.tcell .nm{font-size:12.5px;font-weight:600;line-height:1.35;display:block}
+.tcell.validated{border-color:rgba(49,163,84,.7);background:linear-gradient(160deg,rgba(49,163,84,.18),var(--s1))}
+.tcell.validated .id{color:var(--valhi)}
+.tcell.lab{border-color:rgba(161,217,155,.55);background:linear-gradient(160deg,rgba(161,217,155,.12),var(--s1))}
+.tcell.lab .id{color:var(--labhi)}
+.tcell.planned{border-color:rgba(245,165,36,.6);border-style:dashed}
+.tcell.planned .id{color:var(--amber)}
+.list{display:flex;flex-direction:column;gap:8px}
+.lrow{display:grid;grid-template-columns:100px 1fr 120px 70px;gap:12px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--s2);cursor:pointer;transition:.15s}
+.lrow:hover{border-color:var(--cyan);transform:translateX(4px)}
+.lrow .id{font-family:Consolas,monospace;font-weight:700;font-size:12.5px}
+.lrow .nm{font-size:13px;font-weight:600}
+.lrow .st{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.lrow .sc{font-size:12px;color:var(--mut);text-align:right}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.case{border:1px solid var(--line2);border-radius:14px;background:linear-gradient(170deg,var(--s2),var(--s1));padding:22px;position:relative;overflow:hidden}
+.case::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--amber),var(--red))}
+.case .tid{font-family:Consolas,monospace;color:var(--amber);font-weight:700;font-size:13px}
+.case h3{font-size:19px;margin:6px 0 4px}
+.case .badge{display:inline-block;padding:4px 11px;border-radius:999px;border:1px dashed var(--amber);color:var(--amber);font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin:8px 0 14px}
+.case ol{margin:0 0 14px 18px;color:var(--mut);font-size:13px;display:flex;flex-direction:column;gap:7px}
+.case ol b{color:var(--text)}
+.case .ev{display:flex;gap:8px;flex-wrap:wrap}
+.case .ev a{font-size:11.5px;color:var(--cyan);text-decoration:none;border:1px solid var(--line2);padding:5px 10px;border-radius:7px;transition:.15s}
+.case .ev a:hover{border-color:var(--cyan);background:rgba(34,211,238,.1)}
+.acc{border:1px solid var(--line);border-radius:11px;background:var(--s1);margin-bottom:9px;overflow:hidden}
+.acc>button{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:none;border:0;color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.acc>button .k{color:var(--cyan);font-family:Consolas,monospace;font-size:12px;flex:0 0 auto}
+.acc>button .ar{margin-left:auto;color:var(--dim);transition:.2s}
+.acc.open>button .ar{transform:rotate(90deg);color:var(--cyan)}
+.acc .body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.acc.open .body{max-height:300px}
+.acc .body p{padding:0 16px 15px 40px;color:var(--mut);font-size:13.5px}
+.accbar{display:flex;gap:8px;margin-bottom:14px}
+.tl{position:relative;margin-left:8px;padding-left:26px;border-left:2px solid var(--line2)}
+.tl .item{position:relative;padding:0 0 26px}
+.tl .item::before{content:"";position:absolute;left:-33px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.tl .item:last-child{padding-bottom:0}
+.tl .tag{font-family:Consolas,monospace;color:var(--cyan);font-weight:800;font-size:14px}
+.tl h4{font-size:15px;margin:3px 0 5px}
+.tl p{color:var(--mut);font-size:13px;max-width:720px}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:12.5px;max-width:1180px;margin-left:auto;margin-right:auto}
+footer a{color:var(--cyan);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+.scrim{position:fixed;inset:0;background:rgba(4,8,16,.7);backdrop-filter:blur(3px);z-index:80;opacity:0;transition:.25s}
+.scrim.on{opacity:1}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-46%) scale(.96);width:min(560px,94vw);max-height:84vh;overflow-y:auto;z-index:90;background:linear-gradient(180deg,var(--ov),var(--s1));border:1px solid var(--line2);border-radius:16px;padding:26px;opacity:0;transition:.25s;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.modal .x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--s2);color:var(--mut);cursor:pointer}
+.modal .x:hover{color:var(--red);border-color:var(--red)}
+.modal .id{font-family:Consolas,monospace;color:var(--cyan);font-weight:700}
+.modal h3{font-size:20px;margin:6px 0 10px}
+.modal .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border:1px solid;margin-bottom:12px}
+.modal .cmt{color:var(--mut);font-size:13.5px;border-left:3px solid var(--cyan);padding:8px 12px;background:rgba(34,211,238,.06);border-radius:0 8px 8px 0;margin-bottom:14px}
+.modal .kv{display:grid;grid-template-columns:88px 1fr;gap:6px 12px;font-size:13px;margin-bottom:14px}
+.modal .kv dt{color:var(--dim);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;padding-top:2px}
+.modal .links{display:flex;flex-direction:column;gap:8px}
+.modal .links a{display:flex;gap:9px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--s2);color:var(--text);text-decoration:none;font-size:13px;font-weight:600;transition:.15s}
+.modal .links a:hover{border-color:var(--cyan);color:var(--cyan)}
+.modal .links a small{margin-left:auto;color:var(--dim);font-weight:400}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:120;opacity:0;pointer-events:none;padding:10px 18px;border-radius:10px;background:var(--ov);border:1px solid var(--cyan);font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(34,211,238,.3);transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+@media(max-width:760px){nav.top .links{display:none}.lrow{grid-template-columns:88px 1fr 90px}.lrow .sc{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><div class="g"></div></div>
+
+<nav class="top">
+  <span class="logo">🎯 ATT&amp;CK <em>Coverage</em> · case study</span>
+  <div class="links">
+    <a href="#coverage">Coverage</a><a href="#investigations">Investigations</a><a href="#lessons">Lessons</a><a href="#releases">Releases</a>
+    <a href="coverage-explorer.html">Live map ↗</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">Detection Engineering · Wazuh SIEM home lab</div>
+  <h1>Which attacker techniques can we <span>actually detect</span> — and which slip through silently?</h1>
+  <p class="lead">A systematic detection-engineering case study: verify telemetry first, engineer custom Wazuh rules chained to real built-in parents, reproduce each technique, run a benign control, capture evidence, and publish honest coverage — including the techniques the lab itself cannot validate.</p>
+  <div class="stats">
+    <div class="stat v"><b data-n="8">0</b><span>validated</span></div>
+    <div class="stat l"><b data-n="5">0</b><span>AD-lab</span></div>
+    <div class="stat e"><b data-n="2">0</b><span>engineered · blocked</span></div>
+    <div class="stat r"><b data-n="4">0</b><span>releases</span></div>
+    <div class="stat s"><b data-n="8">0</b><span>Sigma rules</span></div>
+  </div>
+  <div class="cta">
+    <a class="btn pri" href="coverage-explorer.html">Open live coverage map</a>
+    <a class="btn" href="https://github.com/Assem8ler/mitre-attack-detection-coverage" target="_blank" rel="noopener">Repository</a>
+    <a class="btn" href="https://github.com/Assem8ler/mitre-attack-detection-coverage/blob/main/attack-navigator-layers/coverage.json" target="_blank" rel="noopener">Navigator layer</a>
+  </div>
+</header>
+
+<div class="subnav" id="subnav">
+  <a href="#coverage">01 Coverage</a><a href="#investigations">02 Lab-blocked investigations</a><a href="#lessons">03 Lessons learned</a><a href="#releases">04 Release history</a>
+</div>
+
+<main>
+<section id="coverage">
+  <h2><span class="n">01</span> Detection coverage</h2>
+  <p class="sub">15 techniques across the enterprise matrix. Green = custom rule validated with attack + benign tests; light green = detected in the AD purple-team lab; dashed amber = engineered rule whose validation is blocked by a lab telemetry gap. Click any cell for evidence and links.</p>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search id / name / rule…">
+    <button class="chipbtn on" id="fValidated"><i style="background:var(--val)"></i>Validated</button>
+    <button class="chipbtn on" id="fLab"><i style="background:var(--lab)"></i>AD-lab</button>
+    <button class="chipbtn on" id="fPlanned"><i style="background:var(--amber)"></i>Engineered</button>
+    <select id="tactic" aria-label="tactic"></select>
+    <select id="sort" aria-label="sort"><option value="status">Sort: status</option><option value="score">Sort: score</option><option value="id">Sort: ID</option></select>
+    <select id="view" aria-label="view"><option value="matrix">Matrix</option><option value="list">List</option></select>
+    <button class="chipbtn" id="reset">Reset</button>
+    <button class="chipbtn" id="copy">Share link</button>
+    <button class="chipbtn" id="exp">Export JSON</button>
+  </div>
+  <div class="matrix" id="matrix"></div>
+  <div class="list" id="list" hidden></div>
+</section>
+
+<section id="investigations">
+  <h2><span class="n">02</span> Lab-blocked investigations</h2>
+  <p class="sub">Two techniques were fully engineered but could not be validated because the home-lab agent does not forward the required telemetry. Both are documented end-to-end rather than hidden — the gap itself is a finding.</p>
+  <div class="cards" id="cases"></div>
+</section>
+
+<section id="lessons">
+  <h2><span class="n">03</span> Lessons learned</h2>
+  <p class="sub">Nine hard-won operational lessons from building and debugging detections in a real (imperfect) lab.</p>
+  <div class="accbar"><button class="chipbtn" id="expAll">Expand all</button><button class="chipbtn" id="colAll">Collapse all</button></div>
+  <div id="accs"></div>
+</section>
+
+<section id="releases">
+  <h2><span class="n">04</span> Release history</h2>
+  <p class="sub">Every release ships rules, evidence, Sigma twins and an honest coverage statement.</p>
+  <div class="tl" id="tl"></div>
+</section>
+</main>
+
+<footer>
+  <span>© Assem8ler · isolated home lab, educational purposes</span>
+  <a href="https://github.com/Assem8ler/mitre-attack-detection-coverage" target="_blank" rel="noopener">Repo</a>
+  <a href="coverage-explorer.html">Live map</a>
+  <a href="https://github.com/Assem8ler/mitre-attack-detection-coverage/tree/main/sigma" target="_blank" rel="noopener">Sigma</a>
+  <a href="https://github.com/Assem8ler" target="_blank" rel="noopener">Profile</a>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const TACTICS=[["recon","Reconnaissance"],["resdev","Resource Development"],["initial","Initial Access"],["exec","Execution"],["persist","Persistence"],["privesc","Privilege Escalation"],["stealth","Defense Evasion"],["impair","Defense Impairment"],["cred","Credential Access"],["disc","Discovery"],["lateral","Lateral Movement"],["collect","Collection"],["c2","Command and Control"],["exfil","Exfiltration"],["impact","Impact"]];
+const TECH=[
+{id:"T1070.001",name:"Indicator Removal: Clear Windows Event Logs",t:["impair"],s:"validated",score:100,rules:"100101 / 100102",c:"Validated: Security 1102 / 104 log-clearing events."},
+{id:"T1059.001",name:"Command and Scripting Interpreter: PowerShell",t:["exec"],s:"validated",score:100,rules:"100201 / 100202",c:"Validated: Sysmon 4104 script-block logging."},
+{id:"T1053.005",name:"Scheduled Task/Job: Scheduled Task",t:["exec","persist","privesc"],s:"validated",score:100,rules:"100301 → 100302",c:"Validated: Security 4698 task creation chain."},
+{id:"T1547.001",name:"Boot or Logon Autostart: Registry Run Keys",t:["persist","privesc"],s:"validated",score:100,rules:"100401",c:"Validated: child of built-in 91844 (Run-key write)."},
+{id:"T1003.001",name:"OS Credential Dumping: LSASS Memory",t:["cred"],s:"validated",score:100,rules:"100501",c:"Validated: child of 91815, comsvcs MiniDump access."},
+{id:"T1021.002",name:"Remote Services: SMB/Windows Admin Shares",t:["lateral"],s:"validated",score:100,rules:"100601",c:"Validated: child of 67017, admin-share access."},
+{id:"T1558.003",name:"Steal or Forge Kerberos Tickets: Kerberoasting",t:["cred"],s:"lab",score:60,rules:"100012",c:"AD lab: Security 4769 with RC4 ticketOptions 0x40810000, level 10."},
+{id:"T1550.002",name:"Use Alternate Authentication Material: Pass the Hash",t:["lateral","stealth"],s:"lab",score:60,rules:"100031",c:"AD lab: NTLM type-3 remote logon (4624), level 12."},
+{id:"T1046",name:"Network Service Discovery",t:["disc"],s:"lab",score:60,rules:"100001 → 100002",c:"Previous lab: WFP 5152 filtering-platform connection drops."},
+{id:"T1110.001",name:"Brute Force: Password Guessing",t:["cred"],s:"lab",score:60,rules:"18130 → 40111 → 18116",c:"Previous lab: built-in chain on Security 4625 failures."},
+{id:"T1087.002",name:"Account Discovery: Domain Account",t:["disc"],s:"lab",score:60,rules:"92031 / 92033",c:"Previous lab: built-in Sysmon discovery rules (net user /domain)."},
+{id:"T1078.003",name:"Valid Accounts: Local Accounts",t:["initial","persist","privesc","stealth"],s:"validated",score:100,rules:"100701 / 100702",c:"Validated: local account creation + admin group addition with attack/benign tests."},
+{id:"T1055.001",name:"Process Injection: DLL Injection",t:["privesc","stealth"],s:"planned",score:0,rules:"100802",c:"Engineered rule 100802; validation blocked by agent Sysmon 8/10 forwarding gap (archives evidence)."},
+{id:"T1027.002",name:"Obfuscated Files or Information: Software Packing",t:["stealth"],s:"validated",score:100,rules:"100901",c:"Validated: Sysmon 1 ProcessCreate with packing arguments (rule 100901)."},
+{id:"T1059.003",name:"Command and Scripting Interpreter: Windows Script Host",t:["exec"],s:"planned",score:0,rules:"101001",c:"Engineered rule 101001; validation blocked by interactive-process telemetry gap (cscript Sysmon-1 and 4688 silent at manager)."}
+];
+const STATUS={validated:{label:"Validated",color:"#31a354",hi:"#7ce8a4"},lab:{label:"AD-lab",color:"#a1d99b",hi:"#d6f5c9"},planned:{label:"Engineered",color:"#f5a524",hi:"#f5a524"}};
+const SIGMA={"T1070.001":"win_security_clear_windows_event_logs.yml","T1059.001":"win_powershell_suspicious_scriptblock.yml","T1053.005":"win_scheduled_task_creation_suspicious.yml","T1547.001":"win_registry_run_key_write.yml","T1003.001":"win_lsass_memory_comsvcs_dump.yml","T1021.002":"win_admin_share_remote_access.yml","T1078.003":"win_local_account_admin_add.yml","T1027.002":"win_software_packing_arguments.yml"};
+const DOCS=new Set(["T1003.001","T1021.002","T1027.002","T1053.005","T1055.001","T1059.001","T1059.003","T1070.001","T1078.003","T1547.001"]);
+const SHOTS={"T1027.002":["software_packing_attack.png","software_packing_alert.png"]};
+const REPO="https://github.com/Assem8ler/mitre-attack-detection-coverage/blob/main/";
+const CASES=[
+{id:"T1055.001",name:"Process Injection: DLL Injection",rule:"100802",steps:[
+"<b>Telemetry check:</b> Sysmon 8/10 present locally after injector run.",
+"<b>Rule engineered:</b> 100802 chained to Sysmon ProcessAccess parents.",
+"<b>Gap found:</b> agent never forwards injector-generated 8/10 (archives.json proves local-only), interactive + SYSTEM contexts.",
+"<b>Outcome:</b> validation lab-blocked; rule + full trail retained, coverage stays honest."],
+ev:["documentation/T1055.001.md"]},
+{id:"T1059.003",name:"Command and Scripting Interpreter: Windows Script Host",rule:"101001",steps:[
+"<b>Telemetry check:</b> cscript.exe C:\\test.vbs logged by Sysmon 1 locally with correct CommandLine.",
+"<b>Rule engineered:</b> 101001 (cscript/wscript + script extensions), parents 92004/92031/92039.",
+"<b>Gap found:</b> no manager alert for cscript Sysmon-1 and no 4688 alerts at all for interactive sessions.",
+"<b>Outcome:</b> validation lab-blocked; documented as a second instance of the interactive-process gap."],
+ev:["documentation/T1059.003.md"]}
+];
+const LESSONS=[
+["Telemetry before rules","Rules 100701/100702 were syntactically valid but silent until Account Management audit was enabled via secpol.msc (User Account Management + Security Group Management → Success)."],
+["Decoder mismatch","Wazuh 4.14.7 decodes Windows EventChannel as windows_eventchannel, not json; logtest with raw JSON showed the json decoder and misled debugging."],
+["Parent rule IDs","Event 4720 chains to 60109, 4732 to 60154/60170 (not 60106). Sysmon-1 parents differ per image (92004 for cmd, 92031/92039 otherwise) — always verify via alerts dump."],
+["Timezone awareness","VM clock (Moscow UTC+3) vs host clock (Vladivostok UTC+10) caused confusion about event freshness; always check UTC timestamps in alerts.json."],
+["Sysmon include/exclude semantics","Empty onmatch=include logs nothing; empty onmatch=exclude logs everything."],
+["PowerShell 5.1 pitfalls","No [uint] accelerator (use [uint32]); > redirection writes UTF-16 and breaks [xml] casts."],
+["SSH paste corruption","Multi-line heredoc pastes can mangle rule files; deploy rules with single-line printf."],
+["EventChannel forwarding gap","The lab agent did not forward injector-generated Sysmon 8/10 (archives.json evidence, interactive + SYSTEM), blocking T1055.001."],
+["Interactive-process alerting gap","Beyond 8/10, cscript/wscript Sysmon-1 and Security 4688 for interactive sessions also produce no manager alerts; only cmd/conhost Sysmon-1 and service-context events alert reliably."]
+];
+const RELEASES=[
+["v1.0.0","Initial coverage map","First validated custom rules, Navigator layer and Sigma twins; baseline coverage established."],
+["v1.1.0","T1078.003 validated","Local-account creation + admin-group addition validated (7 techniques); lessons-learned section introduced."],
+["v1.2.0","T1055.001 engineered","Rule 100802 engineered; Sysmon 8/10 forwarding gap investigated and documented with archives evidence."],
+["v1.3.0","T1027.002 validated","Software-packing arguments rule 100901 validated with benign control (8 techniques); Sigma twin shipped."],
+["v1.4.0","T1059.003 engineered + closure","Rule 101001 engineered; interactive-process gap documented; explorer rebuilt with controls and exports; full project closure."]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let state={q:"",f:{validated:true,lab:true,planned:true},tactic:"all",sort:"status",view:"matrix"};
+try{const h=location.hash.slice(1);if(h)Object.assign(state,JSON.parse(decodeURIComponent(h)));}catch(e){}
+let toastT=null;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2000);}
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  let a=TECH.filter(t=>state.f[t.s]);
+  if(state.tactic!=="all")a=a.filter(t=>t.t.includes(state.tactic));
+  if(q)a=a.filter(t=>(t.id+" "+t.name+" "+t.rules).toLowerCase().includes(q));
+  const rank={validated:0,lab:1,planned:2};
+  const cmp={status:(x,y)=>rank[x.s]-rank[y.s]||y.score-x.score||x.id.localeCompare(y.id),score:(x,y)=>y.score-x.score||x.id.localeCompare(y.id),id:(x,y)=>x.id.localeCompare(y.id)}[state.sort];
+  return a.slice().sort(cmp);
+}
+function cell(t){const st=STATUS[t.s];return '<button class="tcell '+t.s+'" data-id="'+t.id+'"><span class="id">'+t.id+'</span><span class="nm">'+esc(t.name)+'</span></button>';}
+function render(){
+  const a=filtered();
+  $("tactic").innerHTML='<option value="all">All tactics</option>'+TACTICS.map(([k,n])=>'<option value="'+k+'"'+(state.tactic===k?" selected":"")+'>'+esc(n)+'</option>').join("");
+  $("sort").value=state.sort;$("view").value=state.view;$("q").value=state.q;
+  ["Validated","Lab","Planned"].forEach(k=>{const key=k.toLowerCase();$("f"+k).classList.toggle("on",state.f[key]);});
+  if(state.view==="matrix"){
+    $("list").hidden=true;$("matrix").hidden=false;
+    const cols=TACTICS.map(([k,n])=>({k,n,items:a.filter(t=>t.t.includes(k))})).filter(c=>c.items.length);
+    $("matrix").innerHTML=cols.map(c=>'<div class="tcol"><h3><span>'+esc(c.n)+'</span><b>'+c.items.length+'</b></h3>'+c.items.map(cell).join("")+'</div>').join("")||'<div class="tcol"><h3><span>No match</span></h3></div>';
+  }else{
+    $("matrix").hidden=true;$("list").hidden=false;
+    $("list").innerHTML=a.map(t=>{const st=STATUS[t.s];return '<div class="lrow" data-id="'+t.id+'" role="button" tabindex="0"><span class="id" style="color:'+st.hi+'">'+t.id+'</span><span class="nm">'+esc(t.name)+'</span><span class="st" style="color:'+st.hi+'">'+st.label+'</span><span class="sc">'+t.score+'</span></div>';}).join("")||'<div class="lrow"><span class="nm">Nothing matches the current filter.</span></div>';
+  }
+}
+function openModal(id){
+  const t=TECH.find(x=>x.id===id);if(!t)return;const st=STATUS[t.s];
+  const links=['<a href="https://attack.mitre.org/techniques/'+t.id.replace(".","/")+'/" target="_blank" rel="noopener">↗ ATT&amp;CK technique<small>mitre.org</small></a>'];
+  if(DOCS.has(t.id))links.push('<a href="'+REPO+'documentation/'+t.id+'.md" target="_blank" rel="noopener">▤ Documentation<small>'+t.id+'.md</small></a>');
+  if(SIGMA[t.id])links.push('<a href="'+REPO+'sigma/'+SIGMA[t.id]+'" target="_blank" rel="noopener">Σ Sigma rule<small>'+SIGMA[t.id]+'</small></a>');
+  (SHOTS[t.id]||[]).forEach(s=>links.push('<a href="'+REPO+'screenshots/'+s+'" target="_blank" rel="noopener">▣ Evidence<small>'+s+'</small></a>'));
+  $("modal").innerHTML='<button class="x" id="mx" aria-label="close">✕</button><div class="id">'+t.id+'</div><h3>'+esc(t.name)+'</h3>'
+   +'<span class="badge" style="color:'+st.hi+';border-color:'+st.color+';background:'+st.color+'22">'+st.label+'</span>'
+   +'<p class="cmt">'+esc(t.c)+'</p>'
+   +'<dl class="kv"><dt>Score</dt><dd>'+t.score+' / 100</dd><dt>Wazuh rules</dt><dd style="font-family:Consolas,monospace">'+esc(t.rules)+'</dd><dt>Tactics</dt><dd>'+t.t.map(k=>esc((TACTICS.find(x=>x[0]===k)||[])[1]||k)).join(", ")+'</dd></dl>'
+   +'<div class="links">'+links.join("")+'</div>';
+  $("modal").hidden=false;$("scrim").hidden=false;
+  requestAnimationFrame(()=>{$("modal").classList.add("on");$("scrim").classList.add("on");});
+  $("mx").onclick=closeModal;
+}
+function closeModal(){$("modal").classList.remove("on");$("scrim").classList.remove("on");setTimeout(()=>{$("modal").hidden=true;$("scrim").hidden=true;},260);}
+function syncHash(){try{history.replaceState(null,"","#"+encodeURIComponent(JSON.stringify(state)));}catch(e){}}
+function update(){render();syncHash();}
+/* static sections */
+$("cases").innerHTML=CASES.map(c=>'<article class="case"><div class="tid">'+c.id+' · rule '+c.rule+'</div><h3>'+esc(c.name)+'</h3><span class="badge">validation lab-blocked</span><ol>'+c.steps.map(s=>'<li>'+s+'</li>').join("")+'</ol><div class="ev">'+c.ev.map(e=>'<a href="'+REPO+e+'" target="_blank" rel="noopener">'+e+'</a>').join("")+'</div></article>').join("");
+$("accs").innerHTML=LESSONS.map(([k,b],i)=>'<div class="acc"><button data-i="'+i+'"><span class="k">'+String(i+1).padStart(2,"0")+'</span><span>'+esc(k)+'</span><span class="ar">▶</span></button><div class="body"><p>'+esc(b)+'</p></div></div>').join("");
+$("tl").innerHTML=RELEASES.map(([tag,h,p])=>'<div class="item"><span class="tag">'+tag+'</span><h4>'+esc(h)+'</h4><p>'+esc(p)+'</p></div>').join("");
+/* wiring */
+$("q").addEventListener("input",e=>{state.q=e.target.value;update();});
+[["fValidated","validated"],["fLab","lab"],["fPlanned","planned"]].forEach(([id,key])=>$(id).addEventListener("click",()=>{state.f[key]=!state.f[key];update();}));
+$("tactic").addEventListener("change",e=>{state.tactic=e.target.value;update();});
+$("sort").addEventListener("change",e=>{state.sort=e.target.value;update();});
+$("view").addEventListener("change",e=>{state.view=e.target.value;update();});
+$("reset").addEventListener("click",()=>{state={q:"",f:{validated:true,lab:true,planned:true},tactic:"all",sort:"status",view:"matrix"};update();toast("Filters reset");});
+$("copy").addEventListener("click",()=>{syncHash();setTimeout(()=>{const u=location.href;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>toast("Share link copied")).catch(()=>toast("Link in address bar"));else toast("Link in address bar");},250);});
+$("exp").addEventListener("click",()=>{const a=filtered();const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),count:a.length,techniques:a},null,2)],{type:"application/json"});const u=URL.createObjectURL(blob);const el=document.createElement("a");el.href=u;el.download="coverage-summary.json";el.click();setTimeout(()=>URL.revokeObjectURL(u),3000);toast("Summary exported ("+a.length+")");});
+$("expAll").addEventListener("click",()=>document.querySelectorAll(".acc").forEach(a=>a.classList.add("open")));
+$("colAll").addEventListener("click",()=>document.querySelectorAll(".acc").forEach(a=>a.classList.remove("open")));
+$("accs").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)b.parentElement.classList.toggle("open");});
+$("matrix").addEventListener("click",e=>{const c=e.target.closest(".tcell[data-id]");if(c)openModal(c.dataset.id);});
+$("list").addEventListener("click",e=>{const r=e.target.closest(".lrow[data-id]");if(r)openModal(r.dataset.id);});
+$("list").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest(".lrow[data-id]");if(r)openModal(r.dataset.id);}});
+$("scrim").addEventListener("click",closeModal);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+/* counters */
+document.querySelectorAll(".stat b").forEach(el=>{const target=+el.dataset.n;const t0=performance.now();function step(t){const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);});
+/* scrollspy */
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){document.querySelectorAll(".subnav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id));}});},{rootMargin:"-40% 0px -55% 0px"});
+["coverage","investigations","lessons","releases"].forEach(id=>spy.observe($(id)));
+render();
+</script>
+</body>
+</html>
