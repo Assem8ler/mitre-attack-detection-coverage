@@ -243,7 +243,17 @@
       "metadata": [],
       "links": [],
       "showSubtechniques": false
-    }
+    },
+          {
+      "techniqueID": "T1059.003",
+      "score": 0,
+      "color": "#bdbdbd",
+      "comment": "Engineered rule 101001; validation blocked by interactive-process telemetry gap (cscript Sysmon-1 and 4688 silent at manager). See documentation/T1059.003.md.",
+      "enabled": true,
+      "metadata": [],
+      "links": [],
+      "showSubtechniques": false
+      },
   ],
   "legendItems": [
     {
