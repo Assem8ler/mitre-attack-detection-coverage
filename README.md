@@ -27,9 +27,9 @@ Methodology:
 
 | Status | Count | Notes |
 |--------|-------|-------|
-| ✅ Detected (previous labs) | 4 | T1558.003, T1550.002, T1046, T1110 |
+| ✅ Detected (previous labs) | 5 | T1558.003, T1550.002, T1046, T1110.001, T1087.002 |
 | ✅ Validated (this project) | 8 | T1070.001, T1059.001, T1053.005, T1547.001, T1003.001, T1021.002, T1078.003, T1027.002 |
-| 🎯 Planned | 18 | see roadmap below |
+| 🎯 Planned | 2 | T1055.001, T1059.003 — engineered, lab-blocked |
 
 ## 🗺️ Technique Roadmap
 
@@ -42,6 +42,7 @@ Methodology:
 | T1003.001 | LSASS Memory | ✅ Done |
 | T1021.002 | SMB/Windows Admin Shares | ✅ Done |
 | T1027.002 | Software Packing | ✅ Done |
+| T1059.003 | Windows Script Host | 🎯 Planned (engineered, lab-blocked) |
 
 ## 📁 Structure
 
@@ -106,6 +107,7 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 - **PowerShell 5.1 pitfalls**: no `[uint]` accelerator (use `[uint32]`); `>` redirection writes UTF-16 and breaks `[xml]` casts.
 - **SSH paste corruption**: multi-line heredoc pastes can mangle rule files; deploy rules with single-line `printf`.
 - **EventChannel forwarding gap**: the Wazuh agent in this lab did not forward injector-generated Sysmon 8/10 (archives.json evidence, interactive + SYSTEM contexts), blocking T1055.001 validation.
+- **Interactive-process alerting gap**: beyond Sysmon 8/10, cscript/wscript Sysmon-1 and Security 4688 for interactive sessions also produce no manager alerts; only cmd/conhost Sysmon-1 and service-context events alert reliably.
 
 ## ⚠️ Disclaimer
 
