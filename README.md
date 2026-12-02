@@ -43,6 +43,7 @@ Methodology:
 | T1021.002 | SMB/Windows Admin Shares | ✅ Done |
 | T1027.002 | Software Packing | ✅ Done |
 | T1059.003 | Windows Script Host | 🎯 Planned (engineered, lab-blocked) |
+| T1055.001 | Process Injection: DLL Injection | 🎯 Engineered (rule 100802), lab-blocked |
 
 ## 📁 Structure
 
@@ -50,6 +51,8 @@ Methodology:
 - `documentation/` — per-technique analysis & test results
 - `screenshots/` — alert evidence from Wazuh Dashboard
 - `attack-navigator-layers/` — ATT&CK Navigator coverage map (JSON)
+- `sigma/` — vendor-agnostic Sigma twins (8 rules)
+- `docs/` — interactive coverage explorer + case-study landing (GitHub Pages)
 
 ## 🚀 How to deploy these rules
 
@@ -76,6 +79,7 @@ To use these detection rules in your own Wazuh environment:
 
 ![Coverage matrix](screenshots/coverage_matrix.png)
 
+- **Case-study landing:** assem8ler.github.io/mitre-attack-detection-coverage/
 - **Live interactive map:** [assem8ler.github.io/mitre-attack-detection-coverage/coverage-explorer.html](https://assem8ler.github.io/mitre-attack-detection-coverage/coverage-explorer.html)
 - **Navigator layer:** [`attack-navigator-layers/coverage.json`](attack-navigator-layers/coverage.json) — open in [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/)
 - **Explorer source:** [`docs/coverage-explorer.html`](docs/coverage-explorer.html)
