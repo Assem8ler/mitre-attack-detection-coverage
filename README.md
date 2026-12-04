@@ -41,8 +41,9 @@ Methodology:
 | T1547.001 | Registry Run Keys | ✅ Done |
 | T1003.001 | LSASS Memory | ✅ Done |
 | T1021.002 | SMB/Windows Admin Shares | ✅ Done |
+| T1078.003 | Valid Accounts: Local Accounts | ✅ Done |
 | T1027.002 | Software Packing | ✅ Done |
-| T1059.003 | Windows Script Host | 🎯 Planned (engineered, lab-blocked) |
+| T1059.003 | Windows Script Host | 🎯 Engineered (rule 101001), lab-blocked |
 | T1055.001 | Process Injection: DLL Injection | 🎯 Engineered (rule 100802), lab-blocked |
 
 ## 📁 Structure
