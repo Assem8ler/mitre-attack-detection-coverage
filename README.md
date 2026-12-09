@@ -100,7 +100,8 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 | [`win_lsass_memory_comsvcs_dump.yml`](sigma/win_lsass_memory_comsvcs_dump.yml) | T1003.001 | 100501 |
 | [`win_admin_share_remote_access.yml`](sigma/win_admin_share_remote_access.yml) | T1021.002 | 100601 |
 | [`win_local_account_admin_add.yml`](sigma/win_local_account_admin_add.yml) | T1078.003 | 100701 / 100702 |
-| `win_software_packing_arguments.yml` | T1027.002 | 100901 |
+| [`win_software_packing_arguments.yml`] | T1027.002 | 100901 |
+| [`win_kerberoasting_tgs_request.yml`] | T1558.003 | 100012 |
 
 ## 🧠 Lessons learned
 
