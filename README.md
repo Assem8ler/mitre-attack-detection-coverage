@@ -114,6 +114,9 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 - **SSH paste corruption**: multi-line heredoc pastes can mangle rule files; deploy rules with single-line `printf`.
 - **EventChannel forwarding gap**: the Wazuh agent in this lab did not forward injector-generated Sysmon 8/10 (archives.json evidence, interactive + SYSTEM contexts), blocking T1055.001 validation.
 - **Interactive-process alerting gap**: beyond Sysmon 8/10, cscript/wscript Sysmon-1 and Security 4688 for interactive sessions also produce no manager alerts; only cmd/conhost Sysmon-1 and service-context events alert reliably.
+- **auditpol localization (Russian Windows):** Subcategory names are localized; use GUIDs (`{0CCE923B-...}`) for reliable configuration across locales.
+- **SACL on AD:\ drive:** `Get-Acl`/`Set-Acl` do not persist SACL changes on the AD: PSDrive; use `dsa.msc` GUI or `DirectoryEntry` with raw security descriptor.
+- **Noise vs signal in 4662:** Default audit generates heavy noise (Read property 0x10 from computer accounts); filter by AccessMask 0x100 + non-computer subject for DCSync signal.
 
 ## ⚠️ Disclaimer
 
