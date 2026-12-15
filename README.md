@@ -30,6 +30,7 @@ Methodology:
 | ✅ Detected (previous labs) | 5 | T1558.003, T1550.002, T1046, T1110.001, T1087.002 |
 | ✅ Validated (this project) | 8 | T1070.001, T1059.001, T1053.005, T1547.001, T1003.001, T1021.002, T1078.003, T1027.002 |
 | 🎯 Planned | 2 | T1055.001, T1059.003 — engineered, lab-blocked |
+| ⚠️ Engineered (rule 100021, precursor-based) | 1 | T1003.006 — DCSync (4662 telemetry gap) |
 
 ## 🗺️ Technique Roadmap
 
@@ -45,6 +46,7 @@ Methodology:
 | T1027.002 | Software Packing | ✅ Done |
 | T1059.003 | Windows Script Host | 🎯 Engineered (rule 101001), lab-blocked |
 | T1055.001 | Process Injection: DLL Injection | 🎯 Engineered (rule 100802), lab-blocked |
+| T1003.006 | OS Credential Dumping: DCSync | ⚠️ Engineered (rule 100021, precursor-based) |
 
 ## 📁 Structure
 
@@ -102,6 +104,7 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 | [`win_local_account_admin_add.yml`](sigma/win_local_account_admin_add.yml) | T1078.003 | 100701 / 100702 |
 | [`win_software_packing_arguments.yml`](sigma/win_software_packing_arguments.yml) | T1027.002 | 100901 |
 | [`win_kerberoasting_tgs_request.yml`](sigma/win_kerberoasting_tgs_request.yml)  | T1558.003 | 100012 |
+| win_dcsync_directory_service_access.yml | T1003.006 | — |
 
 ## 🧠 Lessons learned
 
