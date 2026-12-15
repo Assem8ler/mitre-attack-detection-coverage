@@ -104,7 +104,7 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 | [`win_local_account_admin_add.yml`](sigma/win_local_account_admin_add.yml) | T1078.003 | 100701 / 100702 |
 | [`win_software_packing_arguments.yml`](sigma/win_software_packing_arguments.yml) | T1027.002 | 100901 |
 | [`win_kerberoasting_tgs_request.yml`](sigma/win_kerberoasting_tgs_request.yml)  | T1558.003 | 100012 |
-| [`win_dcsync_directory_service_access.yml`](sigma/win_dcsync_directory_service_access.ym) | T1003.006 | — |
+| [`win_dcsync_directory_service_access.yml`](sigma/win_dcsync_directory_service_access.yml) | T1003.006 | — |
 
 ## 🧠 Lessons learned
 
