@@ -31,6 +31,7 @@ Methodology:
 | ✅ Validated (this project) | 8 | T1070.001, T1059.001, T1053.005, T1547.001, T1003.001, T1021.002, T1078.003, T1027.002 |
 | 🎯 Planned | 2 | T1055.001, T1059.003 — engineered, lab-blocked |
 | ⚠️ Engineered (rule 100021, precursor-based) | 1 | T1003.006 — DCSync (4662 telemetry gap) |
+| 🛡 Mitigated (attempted) | 2 | T1558.001, T1558.002 — blocked by DC PAC enforcement |
 
 ## 🗺️ Technique Roadmap
 
@@ -47,6 +48,8 @@ Methodology:
 | T1059.003 | Windows Script Host | 🎯 Engineered (rule 101001), lab-blocked |
 | T1055.001 | Process Injection: DLL Injection | 🎯 Engineered (rule 100802), lab-blocked |
 | T1003.006 | OS Credential Dumping: DCSync | ⚠️ Engineered (rule 100021, precursor-based) |
+| T1558.001 | Steal or Forge Kerberos Tickets: Golden Ticket | 🛡 Attempted, mitigated (PAC enforcement) |
+| T1558.002 | Steal or Forge Kerberos Tickets: Silver Ticket | 🛡 Attempted, mitigated |
 
 ## 📁 Structure
 
@@ -120,6 +123,8 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 - **auditpol localization (Russian Windows):** Subcategory names are localized; use GUIDs (`{0CCE923B-...}`) for reliable configuration across locales.
 - **SACL on AD:\ drive:** `Get-Acl`/`Set-Acl` do not persist SACL changes on the AD: PSDrive; use `dsa.msc` GUI or `DirectoryEntry` with raw security descriptor.
 - **Noise vs signal in 4662:** Default audit generates heavy noise (Read property 0x10 from computer accounts); filter by AccessMask 0x100 + non-computer subject for DCSync signal.
+- **Kerberos forgery on hardened DC:** patched Server 2022 rejects naive impacket golden/silver tickets (PAC enforcement, CVE-2022-37967); document as mitigation-validation, not failure.
+- **Kerberos clock skew:** verify date -u on attacker and DC (<5 min); Kali 2026 lacks ntpdate (use ntpsec-ntpdate or manual set).
 
 ## ⚠️ Disclaimer
 
