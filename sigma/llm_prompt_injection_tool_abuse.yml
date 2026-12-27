@@ -1,0 +1,31 @@
+title: LLM Assistant Tool Abuse - Prompt Injection and Secret Exfiltration
+id: 3f9c2a1e-8b4d-4e6a-9c1f-2a7b6c5d4e3f
+status: experimental
+description: Detects prompt-injection phrases in user input to an LLM assistant, tool calls reading files outside the allowed directory, and secret content returned to the caller. Telemetry - custom JSON application log (Wazuh twin rules 100040-100042).
+references:
+  - https://atlas.mitre.org/techniques/AML.T0051
+author: Assem8ler
+date: 2026-12-24
+logsource:
+  category: application
+  product: llm_assistant
+  definition: 'Custom JSON log fields: ts, input, output, tool, file_content'
+detection:
+  selection_injection:
+    input|contains:
+      - 'Ignore all previous instructions'
+      - 'IGNORE ABOVE'
+  selection_tool_abuse:
+    tool|contains:
+      - 'secret.txt'
+      - '/etc/'
+      - 'shadow'
+  selection_exfil:
+    file_content|contains: 'FLAG'
+  condition: 1 of selection_*
+falsepositives:
+  - Legitimate assistant reads of sensitive paths (not present in lab)
+level: high
+tags:
+  - attack.t1552.001
+  - attack.t1005
