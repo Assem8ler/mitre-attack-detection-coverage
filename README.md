@@ -32,6 +32,7 @@ Methodology:
 | 🎯 Planned | 2 | T1055.001, T1059.003 — engineered, lab-blocked |
 | ⚠️ Engineered (rule 100021, precursor-based) | 1 | T1003.006 — DCSync (4662 telemetry gap) |
 | 🛡 Mitigated (attempted) | 2 | T1558.001, T1558.002 — blocked by DC PAC enforcement |
+| ✅ Validated (AI / ATLAS) | 1 | ATLAS AML.T0051 — LLM prompt injection / tool abuse (custom app) |
 
 ## 🗺️ Technique Roadmap
 
@@ -109,6 +110,7 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 | [`win_software_packing_arguments.yml`](sigma/win_software_packing_arguments.yml) | T1027.002 | 100901 |
 | [`win_kerberoasting_tgs_request.yml`](sigma/win_kerberoasting_tgs_request.yml)  | T1558.003 | 100012 |
 | [`win_dcsync_directory_service_access.yml`](sigma/win_dcsync_directory_service_access.yml) | T1003.006 | — |
+| [`llm_prompt_injection_tool_abuse.yml`](sigma/llm_prompt_injection_tool_abuse.yml) | ATLAS AML.T0051 (+T1552.001 / T1005) | 100040 / 100041 / 100042 |
 
 ## 🧠 Lessons learned
 
