@@ -50,6 +50,7 @@ Methodology:
 | T1003.006 | OS Credential Dumping: DCSync | ⚠️ Engineered (rule 100021, precursor-based) |
 | T1558.001 | Steal or Forge Kerberos Tickets: Golden Ticket | 🛡 Attempted, mitigated (PAC enforcement) |
 | T1558.002 | Steal or Forge Kerberos Tickets: Silver Ticket | 🛡 Attempted, mitigated |
+| ATLAS AML.T0051 | LLM Prompt Injection / Tool Abuse (custom app) | ✅ Validated (atlas/) |
 
 ## 📁 Structure
 
@@ -125,6 +126,10 @@ Every validated technique also ships as a vendor-agnostic [Sigma](https://github
 - **Noise vs signal in 4662:** Default audit generates heavy noise (Read property 0x10 from computer accounts); filter by AccessMask 0x100 + non-computer subject for DCSync signal.
 - **Kerberos forgery on hardened DC:** patched Server 2022 rejects naive impacket golden/silver tickets (PAC enforcement, CVE-2022-37967); document as mitigation-validation, not failure.
 - **Kerberos clock skew:** verify date -u on attacker and DC (<5 min); Kali 2026 lacks ntpdate (use ntpsec-ntpdate or manual set).
+- **Wazuh json fields:** for log_format json, rule fields use bare names (tool, input), not json.* prefix.
+- **One alert per event:** highest-level matched rule wins; lower rules cover partial events.
+- **Wazuh 4.x rules autoload:** /var/ossec/etc/rules/*.xml loaded automatically; <include> breaks analysisd.
+- **Host VPN vs VM NAT:** Happ on host blocked VM internet/enrollment; disable during lab downloads.
 
 ## ⚠️ Disclaimer
 
