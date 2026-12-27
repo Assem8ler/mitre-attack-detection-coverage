@@ -61,6 +61,7 @@ Methodology:
 - `attack-navigator-layers/` — ATT&CK Navigator coverage map (JSON)
 - `sigma/` — vendor-agnostic Sigma twins (9 rules)
 - `docs/` — interactive coverage explorer + case-study landing (GitHub Pages)
+- `atlas/` — vulnerable LLM assistant app + lab notes (ATLAS case)
 
 ## 🚀 How to deploy these rules
 
